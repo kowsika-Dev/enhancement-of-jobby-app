@@ -39,6 +39,29 @@ const salaryRangesList = [
   },
 ]
 
+const locationsList = [
+  {
+    locationName: 'Hyderabad',
+    locationId: 'HYDERABAD',
+  },
+  {
+    locationName: 'Bangalore',
+    locationId: 'BANGALORE',
+  },
+  {
+    locationName: 'Chennai',
+    locationId: 'CHENNAI',
+  },
+  {
+    locationName: 'Delhi',
+    locationId: 'DELHI',
+  },
+  {
+    locationName: 'Mumbai',
+    locationId: 'MUMBAI',
+  },
+]
+
 const FiltersGroup = props => {
   const renderEmploymentTypesList = () => {
     const {updateEmploymentTypesChecked} = props
@@ -62,6 +85,37 @@ const FiltersGroup = props => {
       )
     })
   }
+
+  const renderLocationsList = () => {
+    const {onChangeLocation, locations} = props
+
+    return locationsList.map(eachLocation => {
+      const onChangeLocationType = () => {
+        onChangeLocation(eachLocation.locationId)
+      }
+
+      return (
+        <li className="fliters-list-item" key={eachLocation.locationId}>
+          <input
+            id={eachLocation.locationId}
+            type="checkbox"
+            onChange={onChangeLocationType}
+            className="checkbox-input"
+          />
+          <label htmlFor={eachLocation.locationId} className="filter-label">
+            {eachLocation.locationName}
+          </label>
+        </li>
+      )
+    })
+  }
+
+  const renderLocations = () => (
+    <>
+      <h1 className="filter-heading">Type of Locations</h1>
+      <ul className="filters-list">{renderLocationsList()}</ul>
+    </>
+  )
 
   const renderEmploymentTypes = () => (
     <>
@@ -108,6 +162,8 @@ const FiltersGroup = props => {
       {renderEmploymentTypes()}
       <hr className="separator" />
       {renderSalaryRangesTypes()}
+      <hr className="separator" />
+      {renderLocations()}
     </div>
   )
 }

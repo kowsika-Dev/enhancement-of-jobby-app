@@ -27,6 +27,7 @@ class Jobs extends Component {
     searchInput: '',
     activeSalaryRangeId: '',
     employmentTypesChecked: [],
+    locations: [],
   }
 
   componentDidMount() {
@@ -34,9 +35,21 @@ class Jobs extends Component {
     this.getJobs()
   }
 
+  onChangeLocation = locId => {
+    const {locations} = this.state
+
+    this.setState(
+      prevState => ({
+        locations: prevState.locations.includes(locId) ? [] : [locId],
+      }),
+      this.getJobs,
+    )
+  }
+
   updateEmploymentTypesChecked = typeId => {
     const {employmentTypesChecked} = this.state
     let updatedList = employmentTypesChecked
+
     if (employmentTypesChecked.includes(typeId)) {
       updatedList = employmentTypesChecked.filter(
         eachType => eachType !== typeId,
@@ -54,11 +67,16 @@ class Jobs extends Component {
   getJobs = async () => {
     this.setState({jobsApiStatus: apiStatusConstants.inProgress})
 
-    const {activeSalaryRangeId, employmentTypesChecked, searchInput} =
-      this.state
+    const {
+      activeSalaryRangeId,
+      employmentTypesChecked,
+      searchInput,
+      locations,
+    } = this.state
     const employTypes = employmentTypesChecked.join(',')
+    const locationParam = locations.join(',')
     const jwtToken = Cookies.get('jwt_token')
-    const apiUrl = `https://apis.ccbp.in/jobs?employment_type=${employTypes}&minimum_package=${activeSalaryRangeId}&search=${searchInput}`
+    const apiUrl = `https://apis.ccbp.in/jobs?employment_type=${employTypes}&minimum_package=${activeSalaryRangeId}&search=${searchInput}&location=${locationParam}`
 
     const options = {
       headers: {
@@ -66,6 +84,7 @@ class Jobs extends Component {
       },
       method: 'GET',
     }
+
     const response = await fetch(apiUrl, options)
     const data = await response.json()
     if (response.ok === true) {
@@ -80,6 +99,7 @@ class Jobs extends Component {
         rating: eachJob.rating,
         title: eachJob.title,
       }))
+
       this.setState({
         jobsList: updatedData,
         jobsApiStatus: apiStatusConstants.success,
@@ -147,6 +167,7 @@ class Jobs extends Component {
       profileApiStatus,
       activeSalaryRangeId,
       employmentTypesChecked,
+      locations,
     } = this.state
     return (
       <div className="side-bar">
@@ -162,6 +183,8 @@ class Jobs extends Component {
           activeSalaryRangeId={activeSalaryRangeId}
           updateEmploymentTypesChecked={this.updateEmploymentTypesChecked}
           employmentTypesChecked={employmentTypesChecked}
+          locations={locations}
+          onChangeLocation={this.onChangeLocation}
         />
       </div>
     )
@@ -183,6 +206,7 @@ class Jobs extends Component {
 
   renderJobsList = () => {
     const {jobsList} = this.state
+
     return (
       <>
         {jobsList.length > 0 ? (
